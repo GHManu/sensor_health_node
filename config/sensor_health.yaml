@@ -1,0 +1,20 @@
+#Il nodo controlla i TOPIC (non i sensori)
+#Per ognuno viene controllato che arrivino i messaggi (timeout) ed eventualmente arrivino abbastanza spesso (frequenza)
+
+sensor_health:
+
+  # Topic da monitorare + campi
+  # name:      nome del topic (obbligatorio)
+  # type:      tipo di messaggio (obbligatorio)
+  # frequency: frequenza attesa in Hz (da decidere se mettere, senza non si controlla la frequenza)
+  # timeout:   secondi senza messaggi prima dell'allarme
+  
+
+  topics:
+    - name: /lidar_imu               # IMU
+      type: sensor_msgs/msg/Imu
+      timeout: 3
+
+    - name: /lidar_points            # LiDAR
+      type: sensor_msgs/msg/PointCloud2
+      timeout: 3
