@@ -3,14 +3,11 @@
 using std::placeholders::_1;
 using namespace std::chrono_literals;
 
-/*Logica generale: il nodo watchdog si iscriva ai topic presenti nei file che hanno la sezione sensor_health, nell'iscrizione viene specificato che se viene ricevuto un messaggio, questo causa il reset del timer relativo a quel topic => chiamato da ros on_msg => nessun errore generato. Altrimenti se nessun messaggio arriva nel lasso di tempo definito dal timeout nel file yaml allora ros chiama watchdog*/
-
 class Sensor_Health_Node : public rclcpp::Node{
 public:
   Sensor_Health_Node() : Node("Sensor_Health_Node") {
     RCLCPP_INFO(this->get_logger(), "WatchDog avviato pronto a controllare");
 
-    //Lettura di tutti i file yaml
     configs = read_config.read_all_yaml_files(CONFIG_DIR);
    
     //Per ogni topic definito nello YAML vengono creati subscription e timer di watchdog (=> ogni topic ha il proprio timer).
@@ -18,21 +15,6 @@ public:
   }
 
 private:
-
-  // Restituisce il tipo di messaggio ROS 2 associato al modello di LiDAR (0: OUSTER, 1: VELODYNE, 2: HESAI, 3: LIVOX)
-  //IL TIPO DI MESSAGGIO VIENE GIÀ SCRITTO NELLO YAML, QUINDI NON E' NECESSARIO
-  /*std::string lidar_msg_type_from_sensor_type(int sensor_type) {
-    switch (sensor_type) {
-      case 0: // OUSTER
-      case 1: // VELODYNE
-      case 2: // HESAI
-      case 3: // LIVOX
-        return "sensor_msgs/msg/PointCloud2";
-      default:
-        return "";
-    }
-  }*/
-
   //Callback della subscription, arriva un messaggio => il topic pubblica ed è ok, viene passato come param da quale toFpic arriva
   void on_msg(const std::string name) {
     auto & s = topics.at(name);		//Riferimento al topic nella mappa che ha ricevuto il messaggio, non è una copia
@@ -88,7 +70,9 @@ private:
 	// Salvo il topicstatus nella mappa e ha come chiave il nome del topic, così on_msg e watchdog_timer possono recuperarlo con topics.at(name)
         topics[name] = s;
 
-        //Creata subscription che riceve qualunque tipo, di cui vengono indicati topic da ascoltare (name), tipo che serve a ros per collegarsi a publisher e QoS best effort, compatibile con i publisher dei sensori e delle bag. Poi messa la callback ad ogni recezione di messaggio, così ros chiama on_msg che lo resetta
+        // Creata subscription che riceve qualunque tipo, di cui vengono indicati topic da ascoltare (name), 
+        // tipo che serve a ros per collegarsi a publisher e QoS best effort, compatibile con i publisher dei sensori e delle bag. 
+        // Poi messa la callback ad ogni recezione di messaggio, così ros chiama on_msg che lo resetta
         auto sub = this->create_generic_subscription(
           name, type, rclcpp::SensorDataQoS(),
           [this, name](std::shared_ptr<rclcpp::SerializedMessage>) {
@@ -137,7 +121,7 @@ private:
   //lista di subscribers per i topic monitorati
   std::list<rclcpp::SubscriptionBase::SharedPtr> subscribers;
   
-  //stato di ciascun topic, chiave = nome del topic
+  //stato di ciascun topic, chiave -> nome del topic
   std::unordered_map<std::string, TopicStatus> topics; 
 
 };
