@@ -20,11 +20,10 @@
 
 constexpr float TIMEOUT_THRESHOLD = 1.0f; //secondi
 
-// stato del sensore
-struct SensorStatus {
-  std::string name{};
-  std::string type{};
-  rclcpp::Time last_msg_time{0, 0, RCL_ROS_TIME};
-  bool warned{false};
-  double timeout_s; //specific timeout
+// stato del topic
+struct TopicStatus {
+  std::string name;            // nome del topic
+  double timeout_s;            // secondi senza messaggi prima dell'allarme
+  bool warned;                 // avviso già stampato
+  rclcpp::TimerBase::SharedPtr timer;  // timer di watchdog del topic, viene resettato a ogni messaggio, altrimenti stampa errore lidar/imu
 };
