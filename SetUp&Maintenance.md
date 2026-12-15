@@ -99,7 +99,7 @@ podman start -ai <CONTAINER_ID_OR_NAME>
 ```
 
 ---
-
+# Maintenance
 ## How to resume in the future
 
 * In a regular terminal as soon as you open it:
@@ -285,3 +285,11 @@ ros2 run my_cpp_node test_node
 
 1. Go to `/root/ros2_ws/src` and run `ros2 pkg create --build-type ament_cmake another_package --dependencies ...`.
 2. Repeat the steps for writing the node, configuring `CMakeLists.txt`, and running `colcon build` from `/root/ros2_ws`.
+
+---
+
+## Test
+The program is tested with the bag di ros system: a "bag" file (with a .bag extension in ROS 1, or a folder containing .db3/.mcap files in ROS 2) is a file format used to record, store, and replay message data that flows across the topics of a robotic system.
+We already had the bags ready for use.
+
+- `ros2 bag play ~/ros2_ws/bag/rosbag__3.0_0.db3 --loop -r 0.5`
