@@ -112,7 +112,7 @@ xhost +local:root
 * Then run:
 
 ```bash
-podman ps
+podman ps -a
 
 ```
 
@@ -137,6 +137,8 @@ source /opt/ros/humble/setup.bash
 ```
 
 ---
+
+
 ## Images Backup 
 Your `~/ros2_ws/src` source directory is already mounted from the host (so it is safe on your machine), and everything else inside the container (installed packages, compiled `build`/`install` folders, system configurations) is preserved by committing it to `container_ros_backup:latest`.
 
@@ -288,8 +290,12 @@ ros2 run my_cpp_node test_node
 
 ---
 
+
 ## Test
 The program is tested with the bag di ros system: a "bag" file (with a .bag extension in ROS 1, or a folder containing .db3/.mcap files in ROS 2) is a file format used to record, store, and replay message data that flows across the topics of a robotic system.
 We already had the bags ready for use.
 
 - `ros2 bag play ~/ros2_ws/bag/rosbag__3.0_0.db3 --loop -r 0.5`
+
+Per vedere il topic dove pubblica il watchdog:
+- `ros2 topic echo /sensor_health/alerts`

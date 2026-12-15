@@ -7,6 +7,9 @@ class Sensor_Health_Node : public rclcpp::Node{
 public:
   Sensor_Health_Node() : Node("Sensor_Health_Node") {
     RCLCPP_INFO(this->get_logger(), "WatchDog avviato pronto a controllare");
+    
+    //10 è la profondità della coda del QoS: quanti messaggi in uscita il publisher conserva se non riesce a smaltirli subito.
+    alert_pub = this->create_publisher<std_msgs::msg::String>("sensor_health/alerts", 10);
 
     configs = read_config.read_all_yaml_files(CONFIG_DIR);
    
@@ -15,6 +18,14 @@ public:
   }
 
 private:
+    
+    void publish_alert(const std::string & text) {
+        std_msgs::msg::String msg;
+        msg.data = text;
+        alert_pub->publish(msg);
+    }
+
+
   //Callback della subscription, arriva un messaggio => il topic pubblica ed è ok, viene passato come param da quale toFpic arriva
   void on_msg(const std::string name) {
     auto & s = topics.at(name);		//Riferimento al topic nella mappa che ha ricevuto il messaggio, non è una copia
@@ -26,6 +37,7 @@ private:
     //Gestito il caso in cui il topic torni a ricevere messaggi dopo un errore 
     if (s.warned) {
       RCLCPP_INFO(this->get_logger(), "Topic %s di nuovo attivo", s.name.c_str());
+      publish_alert("topic recuperato: " + s.name);
       s.warned = false;
     }
   }
@@ -110,6 +122,8 @@ private:
     RCLCPP_WARN(this->get_logger(), "Nessun messaggio ricevuto su %s da più di %.3f s",
                 s.name.c_str(), s.timeout_s);
                 
+    publish_alert("Nessun messaggio ricevuto dal topic: " + s.name);
+                
     //Registro che l'avviso è stato dato cosi non ripetuto
     s.warned = true;
   }
@@ -120,6 +134,9 @@ private:
 
   //lista di subscribers per i topic monitorati
   std::list<rclcpp::SubscriptionBase::SharedPtr> subscribers;
+  
+  // topic del publisher per pubblicare che nodo/topic si è guastato
+  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr alert_pub;
   
   //stato di ciascun topic, chiave -> nome del topic
   std::unordered_map<std::string, TopicStatus> topics; 
