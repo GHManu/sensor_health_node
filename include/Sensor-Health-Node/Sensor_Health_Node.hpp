@@ -26,4 +26,5 @@ struct SensorStatus {
   std::string type{};
   rclcpp::Time last_msg_time{0, 0, RCL_ROS_TIME};
   bool warned{false};
+  double timeout_s; //specific timeout
 };

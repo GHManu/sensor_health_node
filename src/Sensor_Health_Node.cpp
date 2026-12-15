@@ -74,8 +74,12 @@ private:
       const std::string lidar_key = cfg.filename + "_lidar";
       const std::string imu_key = cfg.filename + "_imu";
 
-      sensors_map[lidar_key] = SensorStatus{lidar_key, lidar_topic, now, false};
-      sensors_map[imu_key] = SensorStatus{imu_key, imu_topic, now, false};
+      const double lidar_timeout = params["calibration"]["time"].as<double>() : TIMEOUT_THRESHOLD;
+      const double imu_timeout = params["calibration"]["time"].as<double>() : TIMEOUT_THRESHOLD;
+
+
+      sensors_map[lidar_key] = SensorStatus{lidar_key, lidar_topic, now, false, lidar_timeout};
+      sensors_map[imu_key] = SensorStatus{imu_key, imu_topic, now, false, imu_timeout};
 
       //il nodo può iscriversi a più topic leggendoli dinamicamente dagli YAML
       const std::string lidar_msg_type = lidar_msg_type_from_sensor_type(type);
@@ -121,7 +125,7 @@ private:
 
     for (auto & pair : sensors_map) {
       auto & s = pair.second;
-      if ((now - s.last_msg_time).seconds() > TIMEOUT_THRESHOLD && !s.warned) {
+      if ((now - s.last_msg_time).seconds() > s.timeout_s && !s.warned) {
         RCLCPP_WARN(this->get_logger(), "Nessun messaggio ricevuto da %s", s.name.c_str());
         s.warned = true;
       }
