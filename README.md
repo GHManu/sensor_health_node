@@ -129,7 +129,9 @@ ros2 topic echo /sensor_health/alerts/lidar_imu
 # Sensor-Health-Node (ITA)
 
 Un nodo watchdog in C++ per ROS 2 Humble (`Sensor_Health_Node`) che monitora i topic dei sensori configurati in file YAML. Quando i messaggi smettono di arrivare entro un timeout, o riprendono, registra l'evento e pubblica un avviso sul topic di alert dedicato.
-Progettato per il team Formula Student di guida autonoma elettrica (EV Driverless Car) dell'Università di Modena e Reggio Emilia (UNIMORE), MoRe Modena Racing(MMR) E-Driverless.
+Progettato per il team Formula Student di guida autonoma elettrica (EV Driverless Car) dell'Università di Modena e Reggio Emilia (UNIMORE), MoRe Modena Racing(MMR) E-Driverless [@MMR-Electric-Driverless](https://github.com/MMR-Electric-Driverless).
+Division Leaders coinvolti: [@diego-graziati](https://github.com/diego-graziati).
+
 ---> **Documentazione**: [Doc](https://docs.ros.org/en/humble/Tutorials.html)
 
 # ROS (ITA)
