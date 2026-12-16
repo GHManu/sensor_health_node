@@ -42,44 +42,6 @@ Publisher and subscriber QoS must be compatible, otherwise no data flows: a `rel
 
 ---
 
-# ROS (ITA)
-## Concetti di ROS 2 utilizzati
-
-**ROS 2** (Robot Operating System) non è un sistema operativo, ma un insieme di librerie e strumenti per scrivere software per robot. Il sistema è diviso in **nodi**, unità indipendenti con un compito ciascuna. I nodi si scambiano **messaggi** tipizzati su **topic** con un nome, secondo il modello publish/subscribe: chi pubblica non sa chi ascolta, e più nodi possono pubblicare o sottoscriversi allo stesso topic. La comunicazione passa da un middleware chiamato DDS.
-
-Un nodo reagisce agli eventi tramite **callback**, eseguite da un **executor**. `rclcpp::spin` usa un executor a thread singolo, quindi le callback di questo nodo non girano mai in parallelo e la mappa `topics` non richiede mutex.
-
-| Metodo | A cosa serve |
-| --- | --- |
-| `rclcpp::init` / `rclcpp::shutdown` | Avviano e chiudono ROS 2. |
-| `rclcpp::Node` | Classe base del nodo. |
-| `rclcpp::spin` | Tiene vivo il nodo ed esegue le callback. |
-| `create_publisher<T>` / `publish` | Creano il publisher degli avvisi e inviano un messaggio. |
-| `create_generic_subscription` | Sottoscrive con un tipo indicato a runtime; il messaggio resta serializzato. |
-| `create_wall_timer` | Chiama periodicamente una funzione in base al tempo reale (non simulato). |
-| `timer->reset()` | Fa ripartire il conto alla rovescia. |
-| `RCLCPP_INFO` / `RCLCPP_WARN` | Scrivono messaggi di log. |
-
-### QoS (Quality of Service)
-
-Il QoS definisce come vengono consegnati i messaggi.
-
-* **Reliability**: `reliable` ritrasmette i messaggi persi; `best effort` no.
-* **Durability**: con `volatile` chi si iscrive dopo non riceve i messaggi passati; con `transient local` il publisher conserva quelli recenti per lui.
-* **History / depth**: `keep last N` tiene al massimo N messaggi in coda e scarta il più vecchio.
-
-I QoS di publisher e subscriber devono essere compatibili, altrimenti non passa nulla: un subscriber `reliable` non riceve da un publisher `best effort`. `SensorDataQoS()` è `best effort`, `volatile`, `keep last 5`: funziona con entrambi i tipi di publisher e privilegia i dati freschi. Il publisher degli avvisi usa depth `10` con i valori di default (`reliable`, `volatile`).
-
-## Dipendenze e assunzioni sugli header
-
-* `rclcpp` (libreria client C++ di ROS 2)
-* `std_msgs` (messaggi di avviso), dichiarato in `package.xml` e `CMakeLists.txt`
-* `Sensor-Health-Node/Sensor_Health_Node.hpp`, che fornisce `CONFIG_DIR`, `Read_Config`, `ConfigFile` e `TopicStatus` (campi attesi: `name`, `timeout_s`, `warned`, `timer`).
-
-
----
-
-
 ## Overview
 
 `Sensor_Health_Node` reads configuration files from `CONFIG_DIR` that define a `sensor_health.topics` section. At startup it creates one alert publisher, then for each configured topic it:
@@ -140,6 +102,43 @@ Each monitored topic is tracked in `topics` (`std::unordered_map<std::string, To
 Un nodo watchdog in C++ per ROS 2 Humble (`Sensor_Health_Node`) che monitora i topic dei sensori configurati in file YAML. Quando i messaggi smettono di arrivare entro un timeout, o riprendono, registra l'evento e pubblica un avviso.
 Progettato per il team Formula Student di guida autonoma elettrica dell'Università di Modena e Reggio Emilia (UNIMORE).
 ---> **Documentazione**: [Doc](https://docs.ros.org/en/humble/Tutorials.html)
+
+# ROS (ITA)
+## Concetti di ROS 2 utilizzati
+
+**ROS 2** (Robot Operating System) non è un sistema operativo, ma un insieme di librerie e strumenti per scrivere software per robot. Il sistema è diviso in **nodi**, unità indipendenti con un compito ciascuna. I nodi si scambiano **messaggi** tipizzati su **topic** con un nome, secondo il modello publish/subscribe: chi pubblica non sa chi ascolta, e più nodi possono pubblicare o sottoscriversi allo stesso topic. La comunicazione passa da un middleware chiamato DDS.
+
+Un nodo reagisce agli eventi tramite **callback**, eseguite da un **executor**. `rclcpp::spin` usa un executor a thread singolo, quindi le callback di questo nodo non girano mai in parallelo e la mappa `topics` non richiede mutex.
+
+| Metodo | A cosa serve |
+| --- | --- |
+| `rclcpp::init` / `rclcpp::shutdown` | Avviano e chiudono ROS 2. |
+| `rclcpp::Node` | Classe base del nodo. |
+| `rclcpp::spin` | Tiene vivo il nodo ed esegue le callback. |
+| `create_publisher<T>` / `publish` | Creano il publisher degli avvisi e inviano un messaggio. |
+| `create_generic_subscription` | Sottoscrive con un tipo indicato a runtime; il messaggio resta serializzato. |
+| `create_wall_timer` | Chiama periodicamente una funzione in base al tempo reale (non simulato). |
+| `timer->reset()` | Fa ripartire il conto alla rovescia. |
+| `RCLCPP_INFO` / `RCLCPP_WARN` | Scrivono messaggi di log. |
+
+### QoS (Quality of Service)
+
+Il QoS definisce come vengono consegnati i messaggi.
+
+* **Reliability**: `reliable` ritrasmette i messaggi persi; `best effort` no.
+* **Durability**: con `volatile` chi si iscrive dopo non riceve i messaggi passati; con `transient local` il publisher conserva quelli recenti per lui.
+* **History / depth**: `keep last N` tiene al massimo N messaggi in coda e scarta il più vecchio.
+
+I QoS di publisher e subscriber devono essere compatibili, altrimenti non passa nulla: un subscriber `reliable` non riceve da un publisher `best effort`. `SensorDataQoS()` è `best effort`, `volatile`, `keep last 5`: funziona con entrambi i tipi di publisher e privilegia i dati freschi. Il publisher degli avvisi usa depth `10` con i valori di default (`reliable`, `volatile`).
+
+## Dipendenze e assunzioni sugli header
+
+* `rclcpp` (libreria client C++ di ROS 2)
+* `std_msgs` (messaggi di avviso), dichiarato in `package.xml` e `CMakeLists.txt`
+* `Sensor-Health-Node/Sensor_Health_Node.hpp`, che fornisce `CONFIG_DIR`, `Read_Config`, `ConfigFile` e `TopicStatus` (campi attesi: `name`, `timeout_s`, `warned`, `timer`).
+
+---
+
 
 ## Panoramica
 
