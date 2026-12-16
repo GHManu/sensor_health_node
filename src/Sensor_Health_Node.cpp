@@ -1,4 +1,4 @@
-#include "Sensor-Health-Node/Sensor_Health_Node.hpp"
+#include "sensor_health_node/Sensor_Health_Node.hpp"
 
 using std::placeholders::_1;
 using namespace std::chrono_literals;

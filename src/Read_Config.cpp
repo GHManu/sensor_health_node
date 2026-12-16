@@ -1,4 +1,4 @@
-#include "Sensor-Health-Node/Read_Config.hpp"
+#include "sensor_health_node/Read_Config.hpp"
 
 
 std::list<ConfigFile> Read_Config::read_all_yaml_files(const std::string& directory_path) {

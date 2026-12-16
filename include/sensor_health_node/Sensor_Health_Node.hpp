@@ -19,7 +19,7 @@
 
 //yaml
 #include <yaml-cpp/yaml.h>
-#include "Sensor-Health-Node/Read_Config.hpp"
+#include "sensor_health_node/Read_Config.hpp"
 
 constexpr float TIMEOUT_THRESHOLD = 1.0f; //secondi
 
