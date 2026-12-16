@@ -8,13 +8,16 @@ sensor_health:
   # type:      tipo di messaggio (obbligatorio)
   # frequency: frequenza attesa in Hz (da decidere se mettere, senza non si controlla la frequenza)
   # timeout:   secondi senza messaggi prima dell'allarme
+  # topic_publisher: topic sui quale pubblicare avvisi,ecc...
   
 
   topics:
     - name: /lidar_imu               # IMU
       type: sensor_msgs/msg/Imu
       timeout: 3
+      topic_publisher: sensor_health/alerts/lidar_imu
 
     - name: /lidar_points            # LiDAR
       type: sensor_msgs/msg/PointCloud2
       timeout: 3
+      topic_publisher: sensor_health/alerts/lidar_points
